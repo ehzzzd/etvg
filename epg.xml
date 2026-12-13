@@ -825,16 +825,6 @@
       <quality>HDTV</quality>
     </video>
   </programme>
-  <programme start="20261213060500 +0000" stop="20261213070500 +0000" channel="WCBSDT.us">
-    <title lang="en">Blue Bloods</title>
-    <sub-title lang="en">Blackout</sub-title>
-    <desc lang="en">Blackout</desc>
-    <icon src="https://i.tivo.com/images-production/collection/719/466/165719466/showcaseBanner_560x419.jpg"/>
-    <video>
-      <quality>HDTV</quality>
-    </video>
-    <episode-num system="original-air-date">20181019</episode-num>
-  </programme>
   <programme start="20261213070500 +0000" stop="20261213080500 +0000" channel="WCBSDT.us">
     <title lang="en">The Equalizer</title>
     <sub-title lang="en">Hard Money</sub-title>
@@ -1153,14 +1143,6 @@
       <quality>HDTV</quality>
     </video>
     <episode-num system="original-air-date">20261214</episode-num>
-  </programme>
-  <programme start="20261213063200 +0000" stop="20261213070200 +0000" channel="WNBCDT.us">
-    <title lang="en">George to the Rescue</title>
-    <desc lang="en">George to the Rescue</desc>
-    <icon src="https://i.tivo.com/images-production/collection/465/179/170465179/showcaseBanner_560x419.jpg"/>
-    <video>
-      <quality>HDTV</quality>
-    </video>
   </programme>
   <programme start="20261213070200 +0000" stop="20261213073200 +0000" channel="WNBCDT.us">
     <title lang="en">1st Look</title>
@@ -7627,6 +7609,18 @@
     </rating>
     <episode-num system="original-air-date">19961122</episode-num>
   </programme>
+  <programme start="20261214130500 +0000" stop="20261214150000 +0000" channel="SHOSCHD-E.us">
+    <title lang="en">Every Breath You Take</title>
+    <desc lang="en">Every Breath You Take (2021)</desc>
+    <icon src="https://i.tivo.com/images-production/collection/059/235/436059235/showcaseBanner_560x419.jpg"/>
+    <video>
+      <quality>HDTV</quality>
+    </video>
+    <rating system="MPAA">
+      <value>r</value>
+    </rating>
+    <episode-num system="original-air-date">20210402</episode-num>
+  </programme>
   <programme start="20261213054500 +0000" stop="20261213071500 +0000" channel="SHOXHD-E.us">
     <title lang="en">The Autopsy of Jane Doe</title>
     <desc lang="en">The Autopsy of Jane Doe (2016)</desc>
@@ -8834,18 +8828,6 @@
     </rating>
     <episode-num system="original-air-date">20171013</episode-num>
   </programme>
-  <programme start="20261213053400 +0000" stop="20261213070400 +0000" channel="STARZEDHD-E.us">
-    <title lang="en">Enter Nowhere</title>
-    <desc lang="en">Enter Nowhere (2012)</desc>
-    <icon src="https://i.tivo.com/images-production/collection/311/973/210311973/showcaseBanner_560x419.jpg"/>
-    <video>
-      <quality>HDTV</quality>
-    </video>
-    <rating system="MPAA">
-      <value>r</value>
-    </rating>
-    <episode-num system="original-air-date">20111022</episode-num>
-  </programme>
   <programme start="20261213070400 +0000" stop="20261213082900 +0000" channel="STARZEDHD-E.us">
     <title lang="en">Sex-Positive</title>
     <desc lang="en">Sex-Positive (2024)</desc>
@@ -9055,6 +9037,18 @@
       <value>g</value>
     </rating>
     <episode-num system="original-air-date">20221220</episode-num>
+  </programme>
+  <programme start="20261214130700 +0000" stop="20261214144900 +0000" channel="STARZEDHD-E.us">
+    <title lang="en">Shanghai Calling</title>
+    <desc lang="en">Shanghai Calling (2012)</desc>
+    <icon src="https://i.tivo.com/images-production/collection/820/876/230820876/showcaseBanner_560x419.jpg"/>
+    <video>
+      <quality>HDTV</quality>
+    </video>
+    <rating system="MPAA">
+      <value>pg13</value>
+    </rating>
+    <episode-num system="original-air-date">20120503</episode-num>
   </programme>
   <programme start="20261213062800 +0000" stop="20261213082600 +0000" channel="STARZBKHD-E.us">
     <title lang="en">Get Rich Or Die Tryin'</title>
@@ -9471,6 +9465,18 @@
       <value>g</value>
     </rating>
     <episode-num system="original-air-date">20170516</episode-num>
+  </programme>
+  <programme start="20261214130600 +0000" stop="20261214144300 +0000" channel="STARZKHD-E.us">
+    <title lang="en">She's All That</title>
+    <desc lang="en">She's All That (1998)</desc>
+    <icon src="https://i.tivo.com/images-production/collection/778/753/778753/showcaseBanner_560x419.jpg"/>
+    <video>
+      <quality>HDTV</quality>
+    </video>
+    <rating system="MPAA">
+      <value>pg13</value>
+    </rating>
+    <episode-num system="original-air-date">20230501</episode-num>
   </programme>
   <programme start="20261213062000 +0000" stop="20261213075300 +0000" channel="STARZCINHD-E.us">
     <title lang="en">Singing in My Sleep</title>
@@ -10328,6 +10334,15 @@
       <value>r</value>
     </rating>
     <episode-num system="original-air-date">20190101</episode-num>
+  </programme>
+  <programme start="20261214130500 +0000" stop="20261214145000 +0000" channel="MGM+HD-W.us">
+    <title lang="en">Summer Days, Summer Nights</title>
+    <desc lang="en">Summer Days, Summer Nights (2018)</desc>
+    <icon src="https://i.tivo.com/images-production/collection/362/085/445362085/showcaseBanner_560x419.jpg"/>
+    <video>
+      <quality>HDTV</quality>
+    </video>
+    <episode-num system="original-air-date">20180427</episode-num>
   </programme>
   <programme start="20261213070000 +0000" stop="20261213074500 +0000" channel="MGM+HITSHD-E.us">
     <title lang="en">The Institute</title>
@@ -19431,12 +19446,6 @@
     <desc lang="en">Programación pagada</desc>
     <icon src="https://i.tivo.com/images-production/collection/534/767/343534767/showcaseBanner_560x419.jpg"/>
   </programme>
-  <programme start="20261213051400 +0000" stop="20261213060300 +0000" channel="DHL.us">
-    <title lang="en">Dos Mundos, Un Desafío</title>
-    <sub-title lang="en">Tokio</sub-title>
-    <desc lang="en">Tokio</desc>
-    <icon src="https://i.tivo.com/images-production/collection/080/590/549080590/showcaseBanner_560x419.jpg"/>
-  </programme>
   <programme start="20261213060300 +0000" stop="20261213065000 +0000" channel="DHL.us">
     <title lang="en">Dos Mundos, Un Desafío</title>
     <sub-title lang="en">Kioto</sub-title>
@@ -21476,16 +21485,6 @@
       <quality>HDTV</quality>
     </video>
     <episode-num system="original-air-date">20260318</episode-num>
-  </programme>
-  <programme start="20261213043000 +0000" stop="20261213060300 +0000" channel="WKAQDT3.us">
-    <title lang="en">Saturday Night Live</title>
-    <sub-title lang="en">Robert De Niro; Slayyyter</sub-title>
-    <desc lang="en">Robert De Niro; Slayyyter</desc>
-    <icon src="https://i.tivo.com/images-production/collection/020/047/20047/showcaseBanner_560x419.jpg"/>
-    <video>
-      <quality>HDTV</quality>
-    </video>
-    <episode-num system="original-air-date">20261212</episode-num>
   </programme>
   <programme start="20261213060300 +0000" stop="20261213063200 +0000" channel="WKAQDT3.us">
     <title lang="en">1St Look National</title>
