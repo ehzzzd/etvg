@@ -120,10 +120,17 @@
       "lineupType": 83,
       "gmtOffsetSeconds": -14400,
       "channels": [
+        "1",
+        "3",
+        "5",
         "6",
+        "9",
         "11",
         "14",
+        "62",
         "70",
+        "75",
+        "88",
         "89",
         "111",
         "173",
@@ -131,6 +138,18 @@
         "299",
         "301",
         "362"
+      ],
+      "time_shift_hours": 0
+    },
+      "id": "liberty_pr",
+      "name": "Liberty Cablevision of PR San Juan Standard Cable (Digital)",
+      "postalCode": "00901",
+      "headend": "341764498",
+      "lineupType": 83,
+      "gmtOffsetSeconds": -14400,
+      "channels": [
+        "109",
+        "114"
       ],
       "time_shift_hours": 0
     },
