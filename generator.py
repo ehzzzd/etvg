@@ -179,6 +179,12 @@ class TiVoAPI:
                 if ep_title and ep_title != offer.get("title"):
                     offer["subtitle"] = ep_title
 
+            if not offer.get("seasonNumber") and c_info.get("seasonNumber"):
+                offer["seasonNumber"] = c_info["seasonNumber"]
+
+            if not offer.get("episodeNumber") and c_info.get("episodeNumber"):
+                offer["episodeNumber"] = c_info["episodeNumber"]
+
             if not offer.get("movieYear") and c_info.get("movieYear"):
                 offer["movieYear"] = c_info["movieYear"]
 
@@ -186,7 +192,14 @@ class TiVoAPI:
                 offer["mpaaRating"] = c_info["mpaaRating"]
 
             if not offer.get("originalAirdate") and c_info.get("firstAired"):
-                offer["originalAirdate"] = c_info["firstAired"]
+                raw_air = str(c_info["firstAired"]).strip()
+                # Convertir formato M/D/YY o M/D/YYYY de TiVo a YYYY-MM-DD
+                for fmt in ("%m/%d/%y", "%m/%d/%Y", "%Y-%m-%d"):
+                    try:
+                        offer["originalAirdate"] = datetime.strptime(raw_air, fmt).strftime("%Y-%m-%d")
+                        break
+                    except ValueError:
+                        continue
 
         print(f"    [✔] Sinopsis aplicadas a {enriched_count}/{len(all_offers)} emisiones.")
 
@@ -463,14 +476,36 @@ def build_xmltv(all_provider_results, settings):
                 title = offer.get("title") or "Sin título"
                 ET.SubElement(prog_el, "title", {"lang": lang}).text = title
 
-                # Subtítulo (ej. equipos que juegan)
+                # Subtítulo (nombre del episodio o equipos que juegan)
                 subtitle = offer.get("subtitle")
                 if subtitle:
                     ET.SubElement(prog_el, "sub-title", {"lang": lang}).text = subtitle
 
+                # Temporada y número de episodio
+                season_num = offer.get("seasonNumber")
+                episode_num = offer.get("episodeNumber")
+                try:
+                    season_int = int(season_num) if season_num is not None else 0
+                except (ValueError, TypeError):
+                    season_int = 0
+                try:
+                    episode_int = int(episode_num) if episode_num is not None else 0
+                except (ValueError, TypeError):
+                    episode_int = 0
+
+                ep_code = ""
+                if season_int > 0 and episode_int > 0:
+                    ep_code = f"S{season_int:02d}E{episode_int:02d}"
+                elif season_int > 0:
+                    ep_code = f"S{season_int:02d}"
+                elif episode_int > 0:
+                    ep_code = f"E{episode_int:02d}"
+
                 # Descripción (prioriza la sinopsis real expuesta por TiVo)
                 synopsis = (offer.get("synopsis") or "").strip()
                 desc = synopsis or subtitle or title
+                if ep_code and not synopsis and ep_code not in desc:
+                    desc = f"{ep_code} - {desc}"
                 if offer.get("movieYear") and str(offer["movieYear"]) not in desc:
                     desc += f" ({offer['movieYear']})"
                 ET.SubElement(prog_el, "desc", {"lang": lang}).text = desc
@@ -489,6 +524,14 @@ def build_xmltv(all_provider_results, settings):
                 if offer.get("mpaaRating"):
                     rating_el = ET.SubElement(prog_el, "rating", {"system": "MPAA"})
                     ET.SubElement(rating_el, "value").text = offer["mpaaRating"]
+
+                # Temporada y episodio en formato estándar XMLTV (xmltv_ns es base 0, usado por Kodi)
+                if season_int > 0 or episode_int > 0:
+                    s_xmltv = str(season_int - 1) if season_int > 0 else ""
+                    e_xmltv = str(episode_int - 1) if episode_int > 0 else ""
+                    ET.SubElement(prog_el, "episode-num", {"system": "xmltv_ns"}).text = f"{s_xmltv}.{e_xmltv}."
+                    if ep_code:
+                        ET.SubElement(prog_el, "episode-num", {"system": "onscreen"}).text = ep_code
 
                 # Episodio / Fecha original
                 if offer.get("originalAirdate"):
@@ -627,3 +670,4 @@ if __name__ == "__main__":
         main()
     except BrokenPipeError:
         pass
+
