@@ -11,6 +11,8 @@ import json
 import gzip
 import argparse
 import requests
+from concurrent.futures import ThreadPoolExecutor
+from requests.adapters import HTTPAdapter
 from datetime import datetime, timedelta
 import xml.etree.ElementTree as ET
 from xml.dom import minidom
@@ -22,12 +24,17 @@ class TiVoAPI:
 
     def __init__(self):
         self.session = requests.Session()
+        adapter = HTTPAdapter(pool_connections=32, pool_maxsize=32)
+        self.session.mount("https://", adapter)
+        self.session.mount("http://", adapter)
         self.session.headers.update({
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
             "Accept": "application/json, text/javascript, */*; q=0.01",
             "X-Requested-With": "XMLHttpRequest",
             "Referer": "https://online.tivo.com/tve/start"
         })
+        self.content_cache = {}
+        self.collection_cache = {}
 
     def init_session(self):
         """Crea cookies de sesión y asocia el bodyId de TiVo."""
@@ -78,6 +85,110 @@ class TiVoAPI:
         res = self.session.get(f"{self.BASE_URL}/tve/guide/guideGrid", params=params, timeout=25)
         res.raise_for_status()
         return res.json().get("gridRow", [])
+
+    def get_content_info(self, content_id):
+        """Obtiene la ficha detallada (incluyendo sinopsis) de un contentId."""
+        if not content_id:
+            return {}
+        if content_id in self.content_cache:
+            return self.content_cache[content_id]
+        try:
+            res = self.session.get(
+                f"{self.BASE_URL}/tve/content/info/content/{content_id}",
+                params={"bodyId": self.BODY_ID},
+                timeout=12
+            )
+            if res.status_code == 200:
+                data = res.json()
+                if isinstance(data, dict):
+                    self.content_cache[content_id] = data
+                    return data
+        except Exception:
+            pass
+        self.content_cache[content_id] = {}
+        return {}
+
+    def get_collection_info(self, collection_id):
+        """Obtiene la ficha de la colección/serie como respaldo cuando el episodio no trae sinopsis."""
+        if not collection_id:
+            return {}
+        if collection_id in self.collection_cache:
+            return self.collection_cache[collection_id]
+        try:
+            res = self.session.get(
+                f"{self.BASE_URL}/tve/content/info/collection/{collection_id}",
+                params={"bodyId": self.BODY_ID},
+                timeout=12
+            )
+            if res.status_code == 200:
+                data = res.json()
+                if isinstance(data, dict):
+                    self.collection_cache[collection_id] = data
+                    return data
+        except Exception:
+            pass
+        self.collection_cache[collection_id] = {}
+        return {}
+
+    def prefetch_content_details(self, all_provider_results, max_workers=20):
+        """Descarga en paralelo las sinopsis reales desde /tve/content/info/content/<contentId>."""
+        unique_content_ids = set()
+        all_offers = []
+
+        for _, programmes_map, _, _ in all_provider_results:
+            for offers_dict in programmes_map.values():
+                for offer in offers_dict.values():
+                    all_offers.append(offer)
+                    cid = offer.get("contentId")
+                    if cid and cid not in self.content_cache:
+                        unique_content_ids.add(cid)
+
+        if unique_content_ids:
+            print(f"\n[+] Obteniendo sinopsis de {len(unique_content_ids)} programas únicos desde TiVo...")
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                list(executor.map(self.get_content_info, unique_content_ids))
+
+        # Si algún contentId no trajo sinopsis, intentamos con su collectionId como respaldo
+        fallback_collection_ids = set()
+        for offer in all_offers:
+            cid = offer.get("contentId")
+            clid = offer.get("collectionId")
+            c_info = self.content_cache.get(cid, {}) if cid else {}
+            if not (c_info.get("synopsis") or "").strip() and clid and clid not in self.collection_cache:
+                fallback_collection_ids.add(clid)
+
+        if fallback_collection_ids:
+            print(f"    -> Consultando {len(fallback_collection_ids)} colecciones de respaldo para sinopsis faltantes...")
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                list(executor.map(self.get_collection_info, fallback_collection_ids))
+
+        enriched_count = 0
+        for offer in all_offers:
+            cid = offer.get("contentId")
+            clid = offer.get("collectionId")
+            c_info = self.content_cache.get(cid, {}) if cid else {}
+            cl_info = self.collection_cache.get(clid, {}) if clid else {}
+
+            synopsis = (c_info.get("synopsis") or cl_info.get("synopsis") or "").strip()
+            if synopsis:
+                offer["synopsis"] = synopsis
+                enriched_count += 1
+
+            if not offer.get("subtitle"):
+                ep_title = (c_info.get("episodeTitle") or "").strip()
+                if ep_title and ep_title != offer.get("title"):
+                    offer["subtitle"] = ep_title
+
+            if not offer.get("movieYear") and c_info.get("movieYear"):
+                offer["movieYear"] = c_info["movieYear"]
+
+            if not offer.get("mpaaRating") and c_info.get("mpaaRating"):
+                offer["mpaaRating"] = c_info["mpaaRating"]
+
+            if not offer.get("originalAirdate") and c_info.get("firstAired"):
+                offer["originalAirdate"] = c_info["firstAired"]
+
+        print(f"    [✔] Sinopsis aplicadas a {enriched_count}/{len(all_offers)} emisiones.")
 
 
 def get_channel_logo_url(logo_index):
@@ -357,9 +468,10 @@ def build_xmltv(all_provider_results, settings):
                 if subtitle:
                     ET.SubElement(prog_el, "sub-title", {"lang": lang}).text = subtitle
 
-                # Descripción
-                desc = subtitle or title
-                if offer.get("movieYear"):
+                # Descripción (prioriza la sinopsis real expuesta por TiVo)
+                synopsis = (offer.get("synopsis") or "").strip()
+                desc = synopsis or subtitle or title
+                if offer.get("movieYear") and str(offer["movieYear"]) not in desc:
                     desc += f" ({offer['movieYear']})"
                 ET.SubElement(prog_el, "desc", {"lang": lang}).text = desc
 
@@ -475,6 +587,8 @@ def main():
         res = process_provider(api, prov, hours_ahead=hours_ahead, hours_backward=hours_backward, window_hours=window_hours)
         if res[0]:
             all_results.append(res)
+
+    api.prefetch_content_details(all_results)
 
     print("\n[+] Compilando documento XMLTV...")
     root = build_xmltv(all_results, settings)
