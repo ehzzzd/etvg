@@ -201,6 +201,29 @@ class TiVoAPI:
                     except ValueError:
                         continue
 
+            # Extraer categorías / géneros únicos preservando el orden
+            raw_cats = (
+                (c_info.get("categories") or [])
+                + (c_info.get("childCategories") or [])
+                + (cl_info.get("categories") or [])
+                + (cl_info.get("childCategories") or [])
+            )
+            cats = []
+            seen_cats = set()
+            if c_info.get("isMovie") or cl_info.get("isMovie"):
+                cats.append("Movie")
+                seen_cats.add("movie")
+            for cat_obj in raw_cats:
+                if isinstance(cat_obj, dict):
+                    cat_name = (cat_obj.get("name") or "").strip()
+                else:
+                    cat_name = str(cat_obj).strip()
+                if cat_name and cat_name.lower() not in seen_cats:
+                    seen_cats.add(cat_name.lower())
+                    cats.append(cat_name)
+            if cats:
+                offer["categories"] = cats
+
         print(f"    [✔] Sinopsis aplicadas a {enriched_count}/{len(all_offers)} emisiones.")
 
 
@@ -510,6 +533,10 @@ def build_xmltv(all_provider_results, settings):
                     desc += f" ({offer['movieYear']})"
                 ET.SubElement(prog_el, "desc", {"lang": lang}).text = desc
 
+                # Categorías / Géneros
+                for cat_name in offer.get("categories", []):
+                    ET.SubElement(prog_el, "category", {"lang": lang}).text = cat_name
+
                 # Carátula del programa / evento
                 poster_url = get_program_poster_url(offer.get("collectionId"))
                 if poster_url:
@@ -670,4 +697,3 @@ if __name__ == "__main__":
         main()
     except BrokenPipeError:
         pass
-
